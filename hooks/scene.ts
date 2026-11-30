@@ -10,6 +10,11 @@ const i0 = (n: number): number => Math.round(n)
 const r1 = (n: number): number => Math.round(n * 10) / 10
 const pt = (x: number, y: number): string => `${i0(x)} ${i0(y)}`
 let uid = 0
+// ritardo d'animazione arrotondato a 4 valori (data-d) invece di uno stile per elemento
+const dl = (sec: number): string => {
+  const k = Math.floor((sec % 6) / 1.5)
+  return k === 0 ? '' : ` data-d="${k}"`
+}
 let T = 0
 
 // ---------- keyframes a orari ----------
@@ -32,7 +37,7 @@ const rad = (id: string, stops: Array<[number, string, number]>): string =>
 // ---------- montagne ----------
 const peak = (cx: number, ay: number, by: number, wl: number, wr: number, layer: string, snowFrac: number): string => {
   const id = `k${uid++}`
-  const n = 10
+  const n = 8
   const ax = cx + (rnd() - 0.5) * 12
   const Lp: string[] = []
   const Rp: string[] = []
@@ -64,17 +69,17 @@ const peak = (cx: number, ay: number, by: number, wl: number, wr: number, layer:
   let strata = ''
   let fd = ''
   let fl = ''
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 4; i++) {
     const sx = ax - wl * 0.5 + rnd() * (wl + wr) * 0.7
     const len = (by - ay) * (0.1 + rnd() * 0.2)
     couloirs += `M${pt(sx, sy - 10)}L${pt(sx + 3, sy - 10)}L${pt(sx + (rnd() - 0.5) * 10, sy + len)}Z`
   }
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 6; i++) {
     const sx = ax - wl * 0.7 + rnd() * (wl + wr) * 1.2
     const sy0 = ay + (by - ay) * (0.2 + rnd() * 0.55)
     strata += `M${pt(sx, sy0)}L${pt(sx + (rnd() - 0.5) * 8, sy0 + 30 + rnd() * 60)}`
   }
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 6; i++) {
     const fx = ax - wl + rnd() * (wl + wr)
     const fy = ay + rnd() * (by - ay) * 0.9
     const tri = `M${pt(fx, fy)}L${pt(fx + 25 + rnd() * 40, fy + 20 + rnd() * 50)}L${pt(fx - 20 - rnd() * 30, fy + 40 + rnd() * 60)}Z`
@@ -91,7 +96,7 @@ const peak = (cx: number, ay: number, by: number, wl: number, wr: number, layer:
     `<path class="${layer}sl" d="${snow}"/>` +
     `<path class="${layer}ss" d="${shade}" clip-path="url(#${id}s)"/>` +
     `<path class="${layer}sl cl" d="${couloirs}"/>` +
-    `<path class="alp" d="${lit}"/><path class="alp2" d="${shade}"/>` +
+    `<rect class="alp" x="${i0(x0)}" y="${i0(ay - 12)}" width="${i0(x1 - x0)}" height="${i0(by - ay + 12)}"/>` +
     `</g>`
   )
 }
@@ -141,8 +146,8 @@ const spruceGrove = (spans: Array<[number, number]>, y: number, hMin: number, hM
       const W = h * (0.17 + rnd() * 0.05)
       let pl = `M${pt(x, yTop)}`
       let pr = pl
-      for (let i = 0; i < 6; i++) {
-        const t = (i + 1) / 6
+      for (let i = 0; i < 5; i++) {
+        const t = (i + 1) / 5
         const yk = yTop + h * t * 0.97
         const w = W * Math.pow(t, 0.8)
         const nl = pt(x - w * 0.4, yk - h * 0.075)
@@ -188,7 +193,7 @@ const firLights = (x: number, y: number, H: number): string => {
       const f = -0.78 + j * 0.39
       const by = i0(yB - H * 0.03 - Math.abs(f) * H * 0.01)
       if (by < 880) {
-        out += `<circle class="bulb ${cols[k % 6]}" cx="${i0(x + hw * f)}" cy="${by}" r="${r1(Math.max(1.6, H * 0.011))}" style="animation-delay:-${r1((k * 0.9) % 5)}s"/>`
+        out += `<circle class="bulb ${cols[k % 6]}" cx="${i0(x + hw * f)}" cy="${by}" r="${r1(Math.max(1.6, H * 0.011))}"${dl((k * 0.9) % 5)}/>`
       }
       k++
     }
@@ -335,8 +340,8 @@ const snowLayer = (id: string, h: number): string => `<rect y="${-h}" width="160
 
 const stars = (): string => {
   let out = ''
-  for (let i = 0; i < 50; i++) {
-    out += `<circle class="star" cx="${i0(rnd() * 1600)}" cy="${i0(rnd() * 215)}" r="${r1(0.6 + rnd() * 1.1)}" style="animation-delay:-${r1(rnd() * 6)}s"/>`
+  for (let i = 0; i < 36; i++) {
+    out += `<circle class="star" cx="${i0(rnd() * 1600)}" cy="${i0(rnd() * 215)}" r="${r1(0.6 + rnd() * 1.1)}"${dl(rnd() * 6)}/>`
   }
   return out
 }
@@ -393,6 +398,7 @@ ${a('starsg', 'st')}${a('parked', 'pk')}${a('moong', 'mo')}${a('sung', 'su')}${a
 .sway{animation:sway 11s ease-in-out infinite alternate}
 .bulb{animation:bulb 4s ease-in-out infinite}
 .star{animation:twinkle 6s ease-in-out infinite}
+[data-d="1"]{animation-delay:-1.5s}[data-d="2"]{animation-delay:-3s}[data-d="3"]{animation-delay:-4.5s}
 .puff{animation:puff 10s ease-out infinite}.p2{animation-delay:-3.3s}.p3{animation-delay:-6.6s}
 @keyframes fly{0%{transform:translate(-400px,190px)}12%{transform:translate(520px,120px)}24%{transform:translate(1200px,150px)}30%{transform:translate(2000px,190px)}100%{transform:translate(2000px,190px)}}
 @keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
@@ -413,7 +419,7 @@ ${kf('l0', op([[0, 0], [5.4, 0], [5.9, 1], [7.6, 1], [8.2, 0], [15.6, 0], [16.1,
 ${kf('l1', op([[0, 0], [6.1, 0], [6.5, 1], [7.5, 1], [8.1, 0], [15.8, 0], [16.3, 1], [23.5, 1], [24, 0.7]]))}
 ${kf('l2', op([[0, 0], [15.9, 0], [16.4, 1], [21.8, 1], [22.4, 0.5], [24, 0]]))}
 ${kf('lp', op([[0, 1], [7.8, 1], [8.4, 0], [16, 0], [16.5, 1], [24, 1]]))}
-${kf('al', op([[0, 0], [7, 0], [7.8, 0.6], [8.6, 0], [15.9, 0], [16.5, 0.65], [17.3, 0], [24, 0]]))}
+${kf('al', op([[0, 0], [7, 0], [7.8, 0.5], [8.6, 0], [15.9, 0], [16.5, 0.55], [17.3, 0], [24, 0]]))}
 ${kf('al2', op([[0, 0], [7, 0], [7.8, 0.25], [8.6, 0], [15.9, 0], [16.5, 0.3], [17.3, 0], [24, 0]]))}
 ${kf('st', op([[0, 1], [6.2, 1], [7.1, 0], [17.1, 0], [18.3, 1], [24, 1]]))}
 ${kf('pk', [[0, 'opacity:0'], [16.05, 'opacity:0;transform:translate(1150px,230px) scale(.9)'], [16.15, 'opacity:1;transform:translate(1100px,260px) scale(.9)'], [16.5, 'opacity:1;transform:translate(955px,915px) scale(1.15)'], [18, 'opacity:1;transform:translate(955px,915px) scale(1.15)'], [18.4, 'opacity:0;transform:translate(600px,300px) scale(.9)'], [24, 'opacity:0']])}
@@ -439,17 +445,17 @@ export const buildScene = (elapsed: number): string => {
     peak(1590, 440, 650, 100, 120, 'f', 0.55),
   ].join('')
   const near = [peak(40, 440, 700, 170, 150, 'n', 0.5), peak(820, 520, 700, 220, 190, 'n', 0.62), peak(1500, 395, 700, 160, 190, 'n', 0.46)].join('')
-  const t1 = treeline(668, 16, 30, 100, 0, 1600)
-  const t2 = treeline(706, 34, 62, 20, 0, 420)
-  const t3 = treeline(706, 34, 62, 20, 1260, 1600)
+  const t1 = treeline(668, 16, 30, 64, 0, 1600)
+  const t2 = treeline(706, 34, 62, 14, 0, 420)
+  const t3 = treeline(706, 34, 62, 12, 1260, 1600)
 
   const village =
     chalet(560, 712, 0.42, 0, true) + chalet(690, 708, 0.46, 1, false) + church(830, 716, 0.62) +
     chalet(940, 710, 0.44, 0, true) + chalet(1060, 714, 0.42, 1, false) + chalet(1170, 710, 0.46, 0, true)
   const mid = chalet(420, 784, 0.72, 0, true) + chalet(640, 792, 0.74, 1, false) + chalet(1010, 790, 0.7, 2, true) + chalet(1220, 800, 0.82, 1, true)
-  const gb = grove([[0, 330], [440, 558], [640, 690], [880, 938], [1026, 1060], [1145, 1168], [1262, 1600]], 722, 34, 56, 24)
-  const gm = spruceGrove([[0, 410], [564, 640], [790, 1008], [1150, 1218], [1385, 1600]], 806, 58, 98, 36)
-  const gf = spruceGrove([[790, 960]], 884, 66, 104, 52)
+  const gb = grove([[0, 330], [440, 558], [640, 690], [880, 938], [1026, 1060], [1145, 1168], [1262, 1600]], 722, 34, 56, 30)
+  const gm = spruceGrove([[0, 410], [564, 640], [790, 1008], [1150, 1218], [1385, 1600]], 806, 58, 98, 46)
+  const gf = spruceGrove([[790, 960]], 884, 66, 104, 60)
   const lamps = lamp(740, 860) + lamp(920, 868)
   const front = chalet(560, 902, 1.1, 0, true) + chalet(980, 898, 1.0, 1, true)
 
