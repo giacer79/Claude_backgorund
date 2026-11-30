@@ -1,0 +1,5 @@
+{
+  "name": "claude-backgorund",
+  "owner": { "name": "giacer79" },
+  "plugins": [{ "name": "dolomiti-inverno", "source": "./" }]
+}
